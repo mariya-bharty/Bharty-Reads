@@ -1,0 +1,81 @@
+// =============================================================
+//  Register page – name + email + password
+// =============================================================
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+import { useToast } from '../context/ToastContext';
+
+export default function Register() {
+  const { register } = useAuth();
+  const toast    = useToast();
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy]   = useState(false);
+
+  function onChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+
+    // client-side validation (mirrors the server rules)
+    if (form.name.trim().length < 2)    return setError('Name must be at least 2 characters.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) return setError('Please enter a valid email address.');
+    if (form.password.length < 6)       return setError('Password must be at least 6 characters.');
+
+    setBusy(true);
+    const result = await register(form.name, form.email, form.password);
+    setBusy(false);
+
+    if (result.ok) {
+      toast.success('Account created – happy reading!');
+      navigate('/');
+    } else {
+      setError(result.error);
+    }
+  }
+
+  return (
+    <div className="page">
+      <div className="auth-card">
+        <h2>Create your account</h2>
+
+        {error && <div className="form-error" role="alert">{error}</div>}
+
+        <form onSubmit={handleSubmit} noValidate>
+          <div className="field">
+            <label htmlFor="name">Full name</label>
+            <input id="name" name="name" type="text" autoComplete="name"
+                   value={form.name} onChange={onChange} placeholder="Bharty" />
+          </div>
+
+          <div className="field">
+            <label htmlFor="email">Email</label>
+            <input id="email" name="email" type="email" autoComplete="email"
+                   value={form.email} onChange={onChange} placeholder="you@example.com" />
+          </div>
+
+          <div className="field">
+            <label htmlFor="password">Password</label>
+            <input id="password" name="password" type="password" autoComplete="new-password"
+                   value={form.password} onChange={onChange} placeholder="At least 6 characters" />
+            <span className="form-hint">Minimum 6 characters.</span>
+          </div>
+
+          <button className="btn btn-primary" type="submit" disabled={busy}>
+            {busy ? 'Creating account…' : 'Sign up'}
+          </button>
+        </form>
+
+        <p className="form-hint" style={{ marginTop: '1rem' }}>
+          Already have an account? <Link to="/login">Log in</Link>
+        </p>
+      </div>
+    </div>
+  );
+}
