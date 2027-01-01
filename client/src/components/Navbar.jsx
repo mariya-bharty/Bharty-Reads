@@ -54,6 +54,8 @@ export default function Navbar() {
 
         <nav className="nav-links" aria-label="Main">
           {isLoggedIn && <Link className="nav-link" to="/library">My Library</Link>}
+          {isAdmin && <Link className="nav-link" to="/admin">Dashboard</Link>}
+          {isAdmin && <Link className="nav-link" to="/admin/purchases">Purchases</Link>}
           {isAdmin && <Link className="nav-link" to="/admin/upload">Upload</Link>}
 
           {isLoggedIn ? (

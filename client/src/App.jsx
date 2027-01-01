@@ -10,6 +10,8 @@ import Login from './pages/Login';
 import Register from './pages/Register';
 import MyLibrary from './pages/MyLibrary';
 import AdminUpload from './pages/AdminUpload';
+import AdminDashboard from './pages/AdminDashboard';
+import AdminPurchases from './pages/AdminPurchases';
 
 import { useAuth } from './context/AuthContext';
 
@@ -42,6 +44,14 @@ export default function App() {
           <Route
             path="/library"
             element={<RequireAuth><MyLibrary /></RequireAuth>}
+          />
+          <Route
+            path="/admin"
+            element={<RequireAuth adminOnly><AdminDashboard /></RequireAuth>}
+          />
+          <Route
+            path="/admin/purchases"
+            element={<RequireAuth adminOnly><AdminPurchases /></RequireAuth>}
           />
           <Route
             path="/admin/upload"

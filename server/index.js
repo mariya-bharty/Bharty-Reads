@@ -12,6 +12,7 @@ const authRoutes    = require('./routes/authRoutes');
 const bookRoutes    = require('./routes/bookRoutes');
 const myBooksRoutes = require('./routes/myBooksRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const adminRoutes   = require('./routes/adminRoutes');
 
 // Scheduled job (daily cleanup)
 const { startCleanupJob } = require('./jobs/cleanupJob');
@@ -42,6 +43,7 @@ app.use('/api/auth',    authRoutes);
 app.use('/api/books',   bookRoutes);
 app.use('/api/my-books', myBooksRoutes);
 app.use('/api/payment', paymentRoutes);
+app.use('/api/admin',    adminRoutes);
 
 // ─── 404 for unknown API paths ────────────────────────────────
 app.use('/api', (_req, res) => {
