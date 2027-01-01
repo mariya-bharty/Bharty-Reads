@@ -97,7 +97,6 @@ img { max-width: 100%; }
 .navbar-top-inner {
   display: flex;
   align-items: center;
-  justify-content: space-between;
   gap: 0.75rem;
   padding-block: 0.3rem;
   min-height: 36px;
@@ -107,11 +106,15 @@ img { max-width: 100%; }
 .navbar-top-inner .nav-search {
   flex: 1;
   max-width: 36rem;
+  /* ensure it is always visible in row 1 */
+  display: flex;
 }
 
 .navbar-top-right {
   display: flex;
   align-items: center;
+  gap: 0.4rem;
+  flex-shrink: 0;
 }
 
 /* ── Separator between rows ── */
@@ -211,20 +214,27 @@ img { max-width: 100%; }
 
 .nav-link:hover { background: var(--secondary); }
 
-/* text-only logout button */
-.nav-btn-text {
+/* logout button in row 1 */
+.nav-btn-logout {
   background: transparent;
-  border: none;
-  min-height: 28px;
-  padding-inline: 0.6rem;
+  border: 1px solid var(--border);
+  min-height: 26px;
+  padding-inline: 0.65rem;
   border-radius: 7px;
-  font-size: 0.775rem;
+  font-size: 0.75rem;
   font-weight: 600;
   color: var(--muted-foreground);
   cursor: pointer;
 }
+.nav-btn-logout:hover { background: var(--secondary); color: var(--foreground); border-color: var(--primary); }
 
-.nav-btn-text:hover { background: var(--secondary); color: var(--foreground); }
+/* search button inside the pill */
+.nav-search-btn {
+  min-height: 26px;
+  font-size: 0.75rem;
+  padding-inline: 0.75rem;
+  border-radius: 999px;
+}
 
 /* small primary / outline buttons in the nav */
 .nav-btn-sm {
