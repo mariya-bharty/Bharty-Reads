@@ -37,12 +37,25 @@ export default function Navbar() {
 
   return (
     <header className="navbar">
-      {/* ── Row 1: Brand + Hi User ── */}
+      {/* ── Row 1: Brand | Search | Hi User ── */}
       <div className="navbar-top">
         <div className="container navbar-top-inner">
           <Brand />
 
-          {/* Hi, User chip always on the far right of row 1 */}
+          {/* search pill – centre of row 1 */}
+          <form className="nav-search" onSubmit={handleSearch} role="search">
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="Title, author or category"
+              aria-label="Search ebooks"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+            />
+            <button className="btn btn-primary" type="submit">Search</button>
+          </form>
+
+          {/* Hi, User chip – far right of row 1 */}
           <div className="navbar-top-right">
             {isLoggedIn ? (
               <span className="nav-user-chip" aria-label={`Logged in as ${user.name}`}>
@@ -63,11 +76,9 @@ export default function Navbar() {
       {/* ── Separator ── */}
       <div className="navbar-sep" aria-hidden="true" />
 
-      {/* ── Row 2: Nav links + Search ── */}
+      {/* ── Row 2: Nav links only ── */}
       <div className="navbar-bottom">
         <div className="container navbar-bottom-inner">
-
-          {/* left: nav links */}
           <nav className="nav-links" aria-label="Main navigation">
             <Link className="nav-link" to="/">Home</Link>
             {isLoggedIn && <Link className="nav-link" to="/library">My Library</Link>}
@@ -83,19 +94,6 @@ export default function Navbar() {
               </>
             )}
           </nav>
-
-          {/* right: search pill (hidden on phones) */}
-          <form className="nav-search" onSubmit={handleSearch} role="search">
-            <SearchIcon />
-            <input
-              type="search"
-              placeholder="Title, author or category"
-              aria-label="Search ebooks"
-              value={term}
-              onChange={(e) => setTerm(e.target.value)}
-            />
-            <button className="btn btn-primary" type="submit">Search</button>
-          </form>
         </div>
       </div>
     </header>
