@@ -15,6 +15,19 @@ async function createOrder(req, res) {
 
     if (!bookId) return res.status(400).json({ error: 'bookId is required.' });
 
+    // If Razorpay keys are not configured yet, fail with a clear
+    // message instead of a cryptic SDK error. Everything else on
+    // the site keeps working in this mode.
+    const keysConfigured =
+      process.env.RAZORPAY_KEY_ID &&
+      process.env.RAZORPAY_KEY_SECRET &&
+      !process.env.RAZORPAY_KEY_ID.includes('placeholder');
+    if (!keysConfigured) {
+      return res.status(503).json({
+        error: 'Payments are not configured yet. Add your Razorpay test keys to server/.env.',
+      });
+    }
+
     // 1. Load the book and read the price from the DATABASE,
     //    never from the client (clients can be tricked/spoofed).
     const bookRows = await query(
