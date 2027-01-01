@@ -8,13 +8,24 @@ import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
 export default function Login() {
-  const { login }  = useAuth();
+  const { login, loginWithGoogle, googleReady } = useAuth();
   const toast     = useToast();
   const navigate  = useNavigate();
 
   const [form, setForm]   = useState({ email: '', password: '' });
   const [error, setError] = useState('');
   const [busy, setBusy]   = useState(false);
+  const [gBusy, setGBusy] = useState(false);
+
+  async function handleGoogle() {
+    setGBusy(true);
+    setError('');
+    const result = await loginWithGoogle();
+    if (!result.ok) {
+      setError(result.error);
+      setGBusy(false);
+    }
+  }
 
   function onChange(e) {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -56,6 +67,18 @@ export default function Login() {
           <div className="auth-card">
 
         {error && <div className="form-error" role="alert">{error}</div>}
+
+        {googleReady && (
+          <>
+            <button type="button" className="btn btn-outline" style={{ width: '100%' }}
+                    onClick={handleGoogle} disabled={gBusy}>
+              {gBusy ? 'Redirecting to Google…' : 'Continue with Google'}
+            </button>
+            <p className="form-hint" style={{ textAlign: 'center', margin: '0.9rem 0 1rem' }}>
+              or log in with your email
+            </p>
+          </>
+        )}
 
         <form onSubmit={handleSubmit} noValidate>
           <div className="field">

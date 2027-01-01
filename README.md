@@ -175,3 +175,29 @@ UPDATE users SET role = 'admin' WHERE email = 'your@email.com';
 | Payments | Razorpay |
 | Cron | node-cron |
 | Security | Helmet, CORS |
+
+
+---
+
+## 🔐 Google Sign-In (G-Auth)
+
+Users can register/log in with Google via Supabase Auth, in addition to email + password.
+
+**How the flow stays secure:** the browser runs Google OAuth through the Supabase client using only the PUBLIC anon key. After the redirect, the frontend sends the Supabase session token to `POST /api/auth/google`, and the **backend verifies that token against Supabase with the service-role key** before issuing the app's own JWT. The browser is never trusted on its own.
+
+**One-time setup**
+
+1. Google Cloud Console (signed in with your Google account):
+   - APIs & Services → OAuth consent screen → External → app name "Bharty Reads".
+   - Credentials → Create OAuth client ID → Web application.
+   - Authorized redirect URI: `https://kmsktvqbdvtrxibtooxr.supabase.co/auth/v1/callback`
+   - Copy the Client ID (`….apps.googleusercontent.com`) and Client secret (`GOCSPX-…`).
+2. Supabase dashboard → Authentication → Providers → Google → enable, paste the Client ID/Secret, save.
+3. Supabase → Authentication → URL Configuration → Site URL `http://localhost:5173`, redirect allow list `http://localhost:5173/**` (add your production URL there once deployed).
+4. Add to `client/.env`:
+   ```
+   VITE_SUPABASE_URL=https://kmsktvqbdvtrxibtooxr.supabase.co
+   VITE_SUPABASE_ANON_KEY=<public anon/publishable key from Settings → API>
+   ```
+
+**Admin rule with Google:** the single-admin policy is unchanged. Only the `ADMIN_EMAIL` account (`bhartyonline@gmail.com`) is granted the admin role — sign in with Google using that address to reach the Dashboard, Purchase history and Upload pages. Google accounts that are not the admin email always land as regular users, enforced server-side and by the database trigger.

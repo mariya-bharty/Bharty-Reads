@@ -1,28 +1,42 @@
 // =============================================================
-//  AuthContext – keeps the logged-in user + JWT in React state,
-//  backed by localStorage so sessions survive page refreshes.
+//  AuthContext – app JWT session (email/password OR Google),
+//  backed by localStorage so refreshes keep you logged in.
 // =============================================================
 import { createContext, useContext, useEffect, useState } from 'react';
 import api, { getErrorMessage } from '../utils/api';
+import { startGoogleSignIn, getGoogleAccessToken, googleAuthReady } from '../utils/supabaseAuth';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
-  const [user, setUser]         = useState(null);
-  const [token, setToken]       = useState(() => localStorage.getItem('br_token'));
-  const [loading, setLoading]   = useState(true);
+  const [user, setUser]     = useState(null);
+  const [token, setToken] = useState(() => localStorage.getItem('br_token'));
+  const [loading, setLoading] = useState(true);
 
-  // Restore the session on first load
+  // Restore the session on first load, then try to exchange any
+  // Supabase Google session for our own JWT when we have none yet.
   useEffect(() => {
-    const savedUser = localStorage.getItem('br_user');
-    if (token && savedUser) {
-      setUser(JSON.parse(savedUser));
-    }
-    setLoading(false);
+    (async () => {
+      const savedUser = localStorage.getItem('br_user');
+      if (localStorage.getItem('br_token') && savedUser) {
+        setUser(JSON.parse(savedUser));
+      } else if (googleAuthReady()) {
+        try {
+          const accessToken = await getGoogleAccessToken();
+          if (accessToken) {
+            const { data } = await api.post('/api/auth/google', { accessToken });
+            persist(data.token, data.user);
+          }
+        } catch {
+          // Unverified / expired Supabase session – stay logged out.
+        }
+      }
+      setLoading(false);
+    })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // Keep axios in sync whenever the token changes
+  // Keep storage in sync whenever the token changes
   useEffect(() => {
     if (token) localStorage.setItem('br_token', token);
     else localStorage.removeItem('br_token');
@@ -49,6 +63,17 @@ export function AuthProvider({ children }) {
     }
   }
 
+  // Redirects the browser to Google; after returning, the load
+  // effect above exchanges the session for our JWT automatically.
+  async function loginWithGoogle() {
+    try {
+      await startGoogleSignIn();
+      return { ok: true };
+    } catch (error) {
+      return { ok: false, error: getErrorMessage(error, 'Could not start Google sign-in.') };
+    }
+  }
+
   function logout() {
     localStorage.removeItem('br_token');
     localStorage.removeItem('br_user');
@@ -68,8 +93,10 @@ export function AuthProvider({ children }) {
     loading,
     isAdmin: Boolean(user && user.role === 'admin'),
     isLoggedIn: Boolean(user),
+    googleReady: googleAuthReady(),
     register,
     login,
+    loginWithGoogle,
     logout,
   };
 
