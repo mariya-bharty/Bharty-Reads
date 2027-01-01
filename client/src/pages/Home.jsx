@@ -11,6 +11,18 @@ import Footer from '../components/Footer';
 import Loader from '../components/Loader';
 import { useToast } from '../context/ToastContext';
 
+// Decorative fallback jackets for the hero shelf, mirroring the
+// demo site. Used only while the live catalogue has fewer than
+// three books (e.g. fresh database before the first upload).
+const SAMPLE_SHELF = [
+  { id: 's1', title: 'Monsoon Notes', author: 'Asha Menon', category: 'Literary fiction', price: 249 },
+  { id: 's2', title: 'The Practice of Small Joys', author: 'Nikhil Rao', category: 'Wellbeing', price: 199 },
+  { id: 's3', title: 'Letters from Home', author: 'Meera Iyer', category: 'Essays', price: 179 },
+  { id: 's4', title: 'A City Made of Rain', author: 'Kabir Das', category: 'Literary fiction', price: 299 },
+  { id: 's5', title: 'A Garden Within', author: 'Ritu Sharma', category: 'Nature', price: 229 },
+  { id: 's6', title: 'Notes on Clear Thinking', author: 'Arjun Sen', category: 'Ideas', price: 269 },
+];
+
 export default function Home() {
   const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -48,6 +60,11 @@ export default function Home() {
 
   const countLabel = `${books.length} ${books.length === 1 ? 'title' : 'titles'}`;
 
+  // Prefer real catalogue jackets; fall back to sample jackets so
+  // the shelf always shows three books standing on the green bar.
+  const shelfBooks =
+    books.length >= 3 ? books.slice(0, 3) : SAMPLE_SHELF.slice(0, 3);
+
   return (
     <div className="home">
       {/* ---------- hero with jacket shelf ---------- */}
@@ -82,12 +99,12 @@ export default function Home() {
             <p className="hero-caption">Search by book title, author or category.</p>
           </div>
 
-          {/* shelf built from the first three live books */}
+          {/* shelf – live books when available, samples otherwise */}
           <div className="shelf" aria-label="A shelf of ebook jackets">
-            {books.slice(0, 3).map((b) => (
-              <Link key={b.id} to={`/books/${b.id}`} aria-label={`View ${b.title}`}>
+            {shelfBooks.map((b) => (
+              <div key={b.id} className="shelf-item">
                 <BookJacket book={b} />
-              </Link>
+              </div>
             ))}
           </div>
         </div>
@@ -113,9 +130,15 @@ export default function Home() {
             <Loader label="Loading catalogue…" />
           ) : books.length === 0 ? (
             <div className="empty-state">
-              <h2>No books match “{search}”</h2>
-              <p>Try another title, author or category, or browse the complete catalogue.</p>
-              <Link className="btn btn-primary" to="/">Browse all books</Link>
+              <h2>
+                {search ? `No books match “${search}”` : 'The shelf is being stocked'}
+              </h2>
+              <p>
+                {search
+                  ? 'Try another title, author or category, or browse the complete catalogue.'
+                  : 'Books uploaded by the owner will appear here as soon as the first listing goes live.'}
+              </p>
+              {search && <Link className="btn btn-primary" to="/">Browse all books</Link>}
             </div>
           ) : (
             <div className="book-grid">
