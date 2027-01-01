@@ -12,10 +12,9 @@ import Footer from '../components/Footer';
 import Loader from '../components/Loader';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
-
 export default function BookDetail() {
   const { id } = useParams();
-  const { isLoggedIn } = useAuth();
+  const { isLoggedIn, isAdmin } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
 
@@ -136,6 +135,16 @@ export default function BookDetail() {
             {/* large jacket */}
             <div className="detail-jacket-wrap">
               <BookJacket book={book} large />
+              {/* admin edit shortcut under the jacket */}
+              {isAdmin && (
+                <Link
+                  className="btn btn-outline"
+                  to={`/admin/edit/${book.id}`}
+                  style={{ marginTop: '1rem', width: '100%', justifyContent: 'center' }}
+                >
+                  ✏️ Edit this book
+                </Link>
+              )}
             </div>
 
             {/* article */}

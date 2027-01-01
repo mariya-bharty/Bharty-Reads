@@ -201,4 +201,135 @@ function sanitize(str) {
   return String(str).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40);
 }
 
-module.exports = { listBooks, getBook, createBook, myBooks, downloadBook };
+// ─── PATCH /api/books/:id (admin only, multipart) ────────────
+// All fields are optional – only what is sent gets updated.
+// A new cover / PDF is uploaded to Supabase and the old file
+// is deleted from storage to avoid orphaned files.
+async function updateBook(req, res) {
+  try {
+    const bookId = req.params.id;
+
+    // 1. Load the existing book row (we need the old storage paths)
+    const existing = await query(
+      'SELECT id, title, cover_url, pdf_path FROM books WHERE id = $1',
+      [bookId]
+    );
+    if (existing.length === 0) {
+      return res.status(404).json({ error: 'Book not found.' });
+    }
+    const book = existing[0];
+
+    // 2. Pull text fields from the multipart body (all optional)
+    const {
+      title, author, description, price,
+      category, language, pages, publish_date,
+    } = req.body;
+
+    if (price !== undefined) {
+      const p = Number(price);
+      if (isNaN(p) || p < 0) {
+        return res.status(400).json({ error: 'Price must be a positive number.' });
+      }
+    }
+
+    // 3. Handle optional new cover
+    let newCoverUrl = null;
+    let oldCoverPath = null;
+    if (req.coverFile) {
+      const stamp    = Date.now();
+      const coverExt = req.coverFile.mimetype === 'image/png' ? 'png' : 'jpg';
+      const coverPath = `covers/${stamp}-${sanitize(title || book.title)}.${coverExt}`;
+
+      const { error: coverErr } = await supabase.storage
+        .from(BUCKETS.covers)
+        .upload(coverPath, req.coverFile.buffer, {
+          contentType: req.coverFile.mimetype,
+          upsert: false,
+        });
+      if (coverErr) throw new Error('Cover upload failed: ' + coverErr.message);
+
+      const { data: pub } = supabase.storage.from(BUCKETS.covers).getPublicUrl(coverPath);
+      newCoverUrl = pub.publicUrl;
+
+      // Queue old cover for deletion (extract path from the full public URL)
+      if (book.cover_url) {
+        try {
+          const oldPath = new URL(book.cover_url).pathname.split('/object/public/covers/')[1];
+          if (oldPath) oldCoverPath = oldPath;
+        } catch { /* ignore parse errors */ }
+      }
+    }
+
+    // 4. Handle optional new PDF
+    let newPdfPath = null;
+    let oldPdfPath = null;
+    if (req.pdfFile) {
+      const stamp   = Date.now();
+      const pdfPath = `pdfs/${stamp}-${sanitize(title || book.title)}.pdf`;
+
+      const { error: pdfErr } = await supabase.storage
+        .from(BUCKETS.pdfs)
+        .upload(pdfPath, req.pdfFile.buffer, {
+          contentType: 'application/pdf',
+          upsert: false,
+        });
+      if (pdfErr) {
+        // Roll back the new cover if we already uploaded it
+        if (newCoverUrl) {
+          const p = new URL(newCoverUrl).pathname.split('/object/public/covers/')[1];
+          if (p) await supabase.storage.from(BUCKETS.covers).remove([p]);
+        }
+        throw new Error('PDF upload failed: ' + pdfErr.message);
+      }
+
+      newPdfPath  = pdfPath;
+      oldPdfPath  = book.pdf_path;
+    }
+
+    // 5. Build a dynamic UPDATE only for the fields that were sent
+    const sets = [];
+    const vals = [];
+    let   idx  = 1;
+
+    const addField = (col, val) => { sets.push(`${col} = $${idx++}`); vals.push(val); };
+
+    if (title        !== undefined) addField('title',        title.trim());
+    if (author       !== undefined) addField('author',       author.trim());
+    if (description  !== undefined) addField('description',  description.trim() || null);
+    if (price        !== undefined) addField('price',        Number(price));
+    if (category     !== undefined) addField('category',     category.trim() || 'General');
+    if (language     !== undefined) addField('language',     language.trim() || 'English');
+    if (pages        !== undefined) addField('pages',        parseInt(pages, 10) || null);
+    if (publish_date !== undefined) addField('publish_date', publish_date || null);
+    if (newCoverUrl  !== null)      addField('cover_url',    newCoverUrl);
+    if (newPdfPath   !== null)      addField('pdf_path',     newPdfPath);
+
+    if (sets.length === 0) {
+      return res.status(400).json({ error: 'No fields to update were provided.' });
+    }
+
+    vals.push(bookId);
+    const rows = await query(
+      `UPDATE books SET ${sets.join(', ')} WHERE id = $${idx}
+       RETURNING id, title, author, cover_url`,
+      vals
+    );
+
+    // 6. Clean up old storage files (best-effort – non-fatal)
+    if (oldCoverPath) {
+      supabase.storage.from(BUCKETS.covers).remove([oldCoverPath])
+        .catch((e) => console.warn('Old cover cleanup failed:', e.message));
+    }
+    if (oldPdfPath) {
+      supabase.storage.from(BUCKETS.pdfs).remove([oldPdfPath])
+        .catch((e) => console.warn('Old PDF cleanup failed:', e.message));
+    }
+
+    res.json({ message: 'Book updated successfully.', book: rows[0] });
+  } catch (err) {
+    console.error('updateBook error:', err.message);
+    res.status(500).json({ error: err.message || 'Could not update the book.' });
+  }
+}
+
+module.exports = { listBooks, getBook, createBook, updateBook, myBooks, downloadBook };

@@ -1,6 +1,6 @@
 // =============================================================
-//  Admin Dashboard – catalogue/audience stats, revenue and the
-//  most recent purchases. Visible only to bhartyonline@gmail.com.
+//  Admin Dashboard – catalogue stats, book list with Edit
+//  buttons, and the most recent purchases. Admin only.
 // =============================================================
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -10,19 +10,28 @@ import Loader from '../components/Loader';
 import { useToast } from '../context/ToastContext';
 
 function formatDate(d) {
-  return d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
+  return d
+    ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+    : '—';
 }
 
 export default function AdminDashboard() {
-  const [data, setData] = useState(null);
+  const [stats, setStats]   = useState(null);
+  const [recent, setRecent] = useState([]);
+  const [books, setBooks]   = useState([]);
   const [loading, setLoading] = useState(true);
   const toast = useToast();
 
   useEffect(() => {
     async function load() {
       try {
-        const res = await api.get('/api/admin/stats');
-        setData(res.data);
+        const [statsRes, booksRes] = await Promise.all([
+          api.get('/api/admin/stats'),
+          api.get('/api/books'),
+        ]);
+        setStats(statsRes.data.stats);
+        setRecent(statsRes.data.recent);
+        setBooks(booksRes.data.books);
       } catch (error) {
         toast.error(getErrorMessage(error, 'Could not load the dashboard.'));
       } finally {
@@ -35,13 +44,14 @@ export default function AdminDashboard() {
 
   if (loading) return <Loader label="Loading dashboard…" />;
 
-  const s = (data && data.stats) || {};
-  const recent = (data && data.recent) || [];
+  const s = stats || {};
 
   return (
     <div>
       <main className="section" aria-label="Admin dashboard">
         <div className="container">
+
+          {/* header */}
           <div className="panel-head">
             <p className="eyebrow">Owner tools</p>
             <h1 className="panel-title">Dashboard</h1>
@@ -56,33 +66,72 @@ export default function AdminDashboard() {
 
           {/* stat cards */}
           <div className="stat-grid">
-            <div className="stat-card">
-              <p className="stat-label">Books</p>
-              <p className="stat-value">{s.books ?? 0}</p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Registered users</p>
-              <p className="stat-value">{s.users ?? 0}</p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Paid purchases</p>
-              <p className="stat-value">{s.paid ?? 0}</p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Revenue</p>
-              <p className="stat-value">₹{(s.revenue ?? 0).toFixed(0)}</p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Pending</p>
-              <p className="stat-value">{s.pending ?? 0}</p>
-            </div>
-            <div className="stat-card">
-              <p className="stat-label">Failed</p>
-              <p className="stat-value">{s.failed ?? 0}</p>
-            </div>
+            {[
+              { label: 'Books',            value: s.books   ?? 0 },
+              { label: 'Registered users', value: s.users   ?? 0 },
+              { label: 'Paid purchases',   value: s.paid    ?? 0 },
+              { label: 'Revenue',          value: `₹${(s.revenue ?? 0).toFixed(0)}` },
+              { label: 'Pending',          value: s.pending ?? 0 },
+              { label: 'Failed',           value: s.failed  ?? 0 },
+            ].map(({ label, value }) => (
+              <div className="stat-card" key={label}>
+                <p className="stat-label">{label}</p>
+                <p className="stat-value">{value}</p>
+              </div>
+            ))}
           </div>
 
-          {/* recent activity */}
+          {/* ── Catalogue with Edit buttons ── */}
+          <div className="detail-meta" style={{ marginTop: '2.5rem' }}>
+            <h2>Catalogue</h2>
+            {books.length === 0 ? (
+              <p className="section-sub">
+                No books yet —{' '}
+                <Link to="/admin/upload" style={{ color: 'var(--primary)' }}>upload your first ebook</Link>.
+              </p>
+            ) : (
+              <div style={{ overflowX: 'auto' }}>
+                <table className="data-table">
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Author</th>
+                      <th>Category</th>
+                      <th>Price</th>
+                      <th>Added</th>
+                      <th style={{ width: '120px' }}>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {books.map((b) => (
+                      <tr key={b.id}>
+                        <td>
+                          <Link to={`/books/${b.id}`} style={{ color: 'var(--primary)', fontWeight: 600 }}>
+                            {b.title}
+                          </Link>
+                        </td>
+                        <td>{b.author}</td>
+                        <td>{b.category || '—'}</td>
+                        <td>₹{Number(b.price).toFixed(0)}</td>
+                        <td>{formatDate(b.created_at)}</td>
+                        <td>
+                          <Link
+                            className="btn btn-outline"
+                            to={`/admin/edit/${b.id}`}
+                            style={{ padding: '0.3rem 0.8rem', minHeight: 'auto', fontSize: '0.8rem' }}
+                          >
+                            ✏️ Edit
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+
+          {/* ── Recent purchases ── */}
           <div className="detail-meta" style={{ marginTop: '2.5rem' }}>
             <h2>Recent purchases</h2>
             {recent.length === 0 ? (
@@ -110,6 +159,7 @@ export default function AdminDashboard() {
               </div>
             )}
           </div>
+
         </div>
       </main>
       <Footer />
