@@ -17,6 +17,11 @@ async function register(req, res) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
+    // Single-admin rule: the ADMIN_EMAIL account becomes the one and
+    // only admin; everyone else is registered as a regular user.
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const role = normalizedEmail === adminEmail ? 'admin' : 'user';
+
     // 2. Reject duplicates early
     const existing = await query('SELECT id FROM users WHERE email = $1', [normalizedEmail]);
     if (existing.length > 0) {
@@ -29,9 +34,9 @@ async function register(req, res) {
     // 4. Create the user (first user could be promoted to admin via SQL)
     const rows = await query(
       `INSERT INTO users (name, email, password_hash, role)
-       VALUES ($1, $2, $3, 'user')
+       VALUES ($1, $2, $3, $4)
        RETURNING id, name, email, role`,
-      [name.trim(), normalizedEmail, passwordHash]
+      [name.trim(), normalizedEmail, passwordHash, role]
     );
 
     const user = rows[0];

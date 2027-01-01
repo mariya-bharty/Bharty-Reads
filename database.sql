@@ -126,3 +126,30 @@ CREATE TABLE IF NOT EXISTS cleanup_logs (
 );
 
 ALTER TABLE cleanup_logs ENABLE ROW LEVEL SECURITY;
+
+
+-- =============================================================
+--  SINGLE-ADMIN ENFORCEMENT
+--  Only bhartyonline@gmail.com (the ADMIN_EMAIL) may ever hold
+--  role 'admin'. Any attempt to grant admin to another account,
+--  from SQL or anywhere else, is rejected by the database.
+-- =============================================================
+
+CREATE OR REPLACE FUNCTION enforce_single_admin() RETURNS trigger AS $$
+BEGIN
+  -- The one permitted admin identity (keep in sync with ADMIN_EMAIL)
+  IF NEW.role = 'admin' AND NEW.email <> 'bhartyonline@gmail.com' THEN
+    RAISE EXCEPTION 'Only bhartyonline@gmail.com can be an admin.';
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_single_admin ON users;
+CREATE TRIGGER trg_single_admin
+  BEFORE INSERT OR UPDATE OF role ON users
+  FOR EACH ROW EXECUTE FUNCTION enforce_single_admin();
+
+-- Reset any stray admins, keeping only the main one
+UPDATE users SET role = 'user'
+  WHERE role = 'admin' AND email <> 'bhartyonline@gmail.com';
