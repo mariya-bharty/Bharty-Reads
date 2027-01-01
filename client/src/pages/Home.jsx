@@ -110,6 +110,11 @@ export default function Home() {
         </div>
       </section>
 
+      {/* ---------- separator ---------- */}
+      <div className="hero-separator" aria-hidden="true">
+        <span />
+      </div>
+
       {/* ---------- catalogue ---------- */}
       <section className="section" id="catalogue" aria-labelledby="catalogue-heading">
         <div className="container">
