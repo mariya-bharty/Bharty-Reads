@@ -3,7 +3,9 @@
 // =============================================================
 const bcrypt        = require('bcrypt');
 const jwt           = require('jsonwebtoken');
+const crypto        = require('crypto');
 const { query }     = require('../config/db');
+const { supabase }  = require('../config/supabase');
 const { validateRegister, validateLogin } = require('../middleware/validate');
 
 // POST /api/auth/register
@@ -93,4 +95,66 @@ function signToken(user) {
   );
 }
 
-module.exports = { register, login };
+// ─── POST /api/auth/google ────────────────────────────────────
+// Exchanges a Supabase (Google OAuth) session for OUR app JWT.
+// Security: we only trust the access token after verifying it
+// against Supabase server-side – the browser payload alone is
+// never sufficient to mint a session.
+async function googleLogin(req, res) {
+  try {
+    const { accessToken } = req.body || {};
+    if (!accessToken) {
+      return res.status(400).json({ error: 'Google sign-in token missing.' });
+    }
+
+    // 1. Verify the token with the service-role Supabase client.
+    const { data, error } = await supabase.auth.getUser(accessToken);
+    if (error || !data || !data.user) {
+      return res.status(401).json({ error: 'Google sign-in could not be verified.' });
+    }
+
+    const email = String(data.user.email || '').toLowerCase();
+    if (!email) {
+      return res.status(401).json({ error: 'Google account has no email address.' });
+    }
+
+    // Display name from Google profile, falling back to email handle.
+    const profileName =
+      (data.user.user_metadata && (data.user.user_metadata.full_name || data.user.user_metadata.name)) ||
+      email.split('@')[0];
+
+    // 2. Single-admin rule, identical to registration: only the
+    //    ADMIN_EMAIL account may hold the admin role.
+    const adminEmail = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
+    const role = email === adminEmail ? 'admin' : 'user';
+
+    // 3. Find or create the app user row. Google accounts get a
+    //    random unusable password hash (they sign in via Google),
+    //    which keeps the password_hash NOT NULL column happy.
+    let rows = await query(
+      'SELECT id, name, email, role FROM users WHERE email = $1',
+      [email]
+    );
+
+    if (rows.length === 0) {
+      const randomSecret = crypto.randomBytes(32).toString('hex');
+      const passwordHash = await bcrypt.hash(randomSecret, 12);
+      rows = await query(
+        `INSERT INTO users (name, email, password_hash, role)
+         VALUES ($1, $2, $3, $4)
+         RETURNING id, name, email, role`,
+        [String(profileName).slice(0, 80), email, passwordHash, role]
+      );
+    }
+    const user = rows[0];
+
+    // 4. Issue our own JWT exactly like email/password login.
+    const token = signToken(user);
+    res.json({ token, user: { id: user.id, name: user.name, email: user.email, role: user.role } });
+  } catch (err) {
+    console.error('googleLogin error:', err.message);
+    res.status(500).json({ error: 'Google sign-in failed. Please try again.' });
+  }
+}
+
+module.exports = { register, login, googleLogin };
