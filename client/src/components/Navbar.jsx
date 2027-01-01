@@ -1,17 +1,28 @@
 // =============================================================
-//  Navbar – brand, search bar and auth-dependent links
+//  Navbar – brand chip, pill search (desktop), auth links
+//  Follows the demo header layout.
 // =============================================================
 import { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
+import Brand from './Brand';
 import { useAuth } from '../context/AuthContext';
+
+function SearchIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+         strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <circle cx="11" cy="11" r="8" />
+      <path d="m21 21-4.3-4.3" />
+    </svg>
+  );
+}
 
 export default function Navbar() {
   const { user, isAdmin, isLoggedIn, logout } = useAuth();
   const [term, setTerm] = useState('');
-  const navigate  = useNavigate();
-  const location  = useLocation();
+  const navigate = useNavigate();
 
-  // Submitting the search navigates to the home grid filtered
+  // The navbar search navigates to the filtered home grid
   function handleSearch(e) {
     e.preventDefault();
     const q = term.trim();
@@ -26,14 +37,15 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="container navbar-inner">
-        <Link to="/" className="brand">📚 Bharty Reads</Link>
+        <Brand />
 
-        {/* search bar – filters by title / author / category */}
+        {/* pill search – hidden on phones (hero search takes over) */}
         <form className="nav-search" onSubmit={handleSearch} role="search">
+          <SearchIcon />
           <input
             type="search"
-            placeholder="Search title, author or category…"
-            aria-label="Search ebooks"
+            placeholder="Title, author or category"
+            aria-label="Search books by title, author or category"
             value={term}
             onChange={(e) => setTerm(e.target.value)}
           />
@@ -41,23 +53,18 @@ export default function Navbar() {
         </form>
 
         <nav className="nav-links" aria-label="Main">
-          <Link to="/">Home</Link>
-          {isLoggedIn && <Link to="/library">My Library</Link>}
-          {isAdmin && <Link to="/admin/upload">Upload</Link>}
+          {isLoggedIn && <Link className="nav-link" to="/library">My Library</Link>}
+          {isAdmin && <Link className="nav-link" to="/admin/upload">Upload</Link>}
 
           {isLoggedIn ? (
             <>
-              <span className="form-hint" style={{ margin: 0 }}>
-                Hi, {user.name}
-              </span>
-              <button className="btn btn-soft" onClick={handleLogout}>Logout</button>
+              <span className="nav-hello">Hi, {user.name}</span>
+              <button className="btn btn-outline" onClick={handleLogout}>Logout</button>
             </>
           ) : (
             <>
-              <Link to="/login">Login</Link>
-              <Link to="/register" className="btn btn-primary" style={{ textDecoration: 'none' }}>
-                Sign Up
-              </Link>
+              <Link className="nav-link" to="/login">Login</Link>
+              <Link className="btn btn-primary" to="/register">Login / Sign up</Link>
             </>
           )}
         </nav>

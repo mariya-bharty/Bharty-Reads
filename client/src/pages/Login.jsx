@@ -3,6 +3,7 @@
 // =============================================================
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -44,9 +45,15 @@ export default function Login() {
   }
 
   return (
-    <div className="page">
-      <div className="auth-card">
-        <h2>Log in</h2>
+    <div>
+      <main className="section">
+        <div className="container">
+          <div className="panel-head" style={{ maxWidth: '26rem' }}>
+            <p className="eyebrow">Account</p>
+            <h1 className="panel-title">Welcome back.</h1>
+            <p className="panel-sub">Log in to buy and download ebooks.</p>
+          </div>
+          <div className="auth-card">
 
         {error && <div className="form-error" role="alert">{error}</div>}
 
@@ -71,7 +78,10 @@ export default function Login() {
         <p className="form-hint" style={{ marginTop: '1rem' }}>
           New here? <Link to="/register">Create an account</Link>
         </p>
-      </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

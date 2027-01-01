@@ -1,15 +1,17 @@
 // =============================================================
-//  My Library – every ebook the user has PAID for,
-//  each with its own Download PDF button.
+//  My Library – purchased ebooks with download buttons,
+//  restyled with the demo jacket cards.
 // =============================================================
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api, { getErrorMessage } from '../utils/api';
+import BookJacket from '../components/BookJacket';
+import Footer from '../components/Footer';
 import Loader from '../components/Loader';
 import { useToast } from '../context/ToastContext';
 
 export default function MyLibrary() {
-  const [books, setBooks]   = useState([]);
+  const [books, setBooks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState(null);
   const toast = useToast();
@@ -46,39 +48,49 @@ export default function MyLibrary() {
   if (loading) return <Loader label="Loading your library…" />;
 
   return (
-    <div className="page">
-      <div className="container">
-        <h1 style={{ marginTop: 0 }}>My Library</h1>
-        <p className="author">Ebooks you have purchased. Download anytime.</p>
-
-        {books.length === 0 ? (
-          <div className="empty-state">
-            <p>You haven’t purchased any ebooks yet.</p>
-            <Link className="btn btn-primary" to="/" style={{ textDecoration: 'none' }}>
-              Browse ebooks
-            </Link>
+    <div>
+      <main className="section" aria-label="My library">
+        <div className="container">
+          <div className="section-head">
+            <div>
+              <h2 className="section-title">My Library</h2>
+              <p className="section-sub">Ebooks you have purchased. Download anytime.</p>
+            </div>
+            {!loading && (
+              <p className="result-count">
+                {books.length} {books.length === 1 ? 'title' : 'titles'}
+              </p>
+            )}
           </div>
-        ) : (
-          <div className="book-grid">
-            {books.map((b) => (
-              <article className="book-card" key={b.id}>
-                <img src={b.cover_url || '/placeholder-cover.svg'} alt={`Cover of ${b.title}`} />
-                <div className="book-card-body">
-                  <h3><Link to={`/books/${b.id}`}>{b.title}</Link></h3>
-                  <p className="author">by {b.author}</p>
+
+          {books.length === 0 ? (
+            <div className="empty-state">
+              <h2>Your shelf is waiting</h2>
+              <p>You haven’t purchased any ebooks yet.</p>
+              <Link className="btn btn-primary" to="/">Browse books</Link>
+            </div>
+          ) : (
+            <div className="book-grid">
+              {books.map((b) => (
+                <article className="book-card" key={b.id}>
+                  <BookJacket book={b} />
+                  <h3 className="card-title"><Link to={`/books/${b.id}`}>{b.title}</Link></h3>
+                  <p className="card-author">by {b.author}</p>
                   <button
                     className="btn btn-primary"
+                    style={{ marginTop: '0.75rem', width: '100%' }}
                     onClick={() => download(b.id)}
                     disabled={busyId === b.id}
                   >
                     {busyId === b.id ? 'Preparing…' : '⬇ Download PDF'}
                   </button>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
-      </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }

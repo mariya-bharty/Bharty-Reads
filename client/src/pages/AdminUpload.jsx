@@ -6,6 +6,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api, { getErrorMessage } from '../utils/api';
+import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -99,10 +100,17 @@ export default function AdminUpload() {
   }
 
   return (
-    <div className="page">
-      <div className="container">
-        <div className="upload-card">
-          <h1 style={{ marginTop: 0 }}>Upload a new ebook</h1>
+    <div>
+      <main className="section">
+        <div className="container">
+          <div className="panel-head">
+            <p className="eyebrow">Owner tools</p>
+            <h1 className="panel-title">Publish carefully. Sell securely.</h1>
+            <p className="panel-sub">
+              Upload a new ebook with its cover and PDF. Files go straight to private Supabase storage.
+            </p>
+          </div>
+          <div className="upload-card">
 
           {error && <div className="form-error" role="alert">{error}</div>}
 
@@ -170,8 +178,10 @@ export default function AdminUpload() {
               {busy ? 'Uploading…' : 'Upload ebook'}
             </button>
           </form>
+          </div>
         </div>
-      </div>
+      </main>
+      <Footer />
     </div>
   );
 }

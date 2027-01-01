@@ -27,3 +27,6 @@ Thumbs.db
 
 # Uploads (temporary local files)
 server/uploads/
+
+# Demo site assets kept locally for design reference
+_demo/

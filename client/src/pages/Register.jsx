@@ -3,6 +3,7 @@
 // =============================================================
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import Footer from '../components/Footer';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 
@@ -41,9 +42,15 @@ export default function Register() {
   }
 
   return (
-    <div className="page">
-      <div className="auth-card">
-        <h2>Create your account</h2>
+    <div>
+      <main className="section">
+        <div className="container">
+          <div className="panel-head" style={{ maxWidth: '26rem' }}>
+            <p className="eyebrow">Account</p>
+            <h1 className="panel-title">Create your account.</h1>
+            <p className="panel-sub">Join Bharty Reads to buy and keep ebooks.</p>
+          </div>
+          <div className="auth-card">
 
         {error && <div className="form-error" role="alert">{error}</div>}
 
@@ -75,7 +82,10 @@ export default function Register() {
         <p className="form-hint" style={{ marginTop: '1rem' }}>
           Already have an account? <Link to="/login">Log in</Link>
         </p>
-      </div>
+          </div>
+        </div>
+      </main>
+      <Footer />
     </div>
   );
 }
