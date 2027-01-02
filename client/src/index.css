@@ -97,8 +97,8 @@ img { max-width: 100%; }
 .navbar-top-inner {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding-block: 0.75rem;
+  gap: 2rem;           /* more breathing room between brand | search | chip */
+  padding-block: 0.4rem; /* shorter height */
 }
 
 /* search pill stretches to fill centre of row 1 — always visible */
