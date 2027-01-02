@@ -32,8 +32,8 @@
   --radius-lg:     1rem;                      /* 16px search pill */
   --hero-size:     clamp(2.2rem, 4.5vw, 4rem);
   --hero-mobile:   clamp(1.9rem, 8vw, 3rem);
-  --content-width: 1200px;
-  --gutter:        clamp(1.25rem, 4vw, 3rem);
+  --content-width: 100%;
+  --gutter:        clamp(1rem, 3vw, 2rem);
   --section-space: clamp(3.5rem, 8vw, 6rem);
   --shadow-raised: 0 10px 30px rgba(24, 38, 28, 0.10), 0 2px 6px rgba(24, 38, 28, 0.06);
 }
@@ -63,9 +63,10 @@ img { max-width: 100%; }
 
 /* ---------- shared layout ---------- */
 .container {
-  width: min(var(--content-width), 100%);
+  width: 100%;
+  max-width: 1400px;
   margin-inline: auto;
-  padding-inline: var(--gutter);
+  padding-inline: clamp(1rem, 3vw, 2rem);
 }
 
 .page { padding-block: var(--section-space); }
@@ -97,9 +98,9 @@ img { max-width: 100%; }
 .navbar-top-inner {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  padding-block: 0;    /* no vertical padding – height driven by content */
-  height: 40px;        /* fixed 40px row height */
+  gap: 1.5rem;
+  /* let height grow naturally so the search pill is never clipped */
+  padding-block: 0.4rem;
 }
 
 /* search pill stretches to fill centre of row 1 — always visible */
