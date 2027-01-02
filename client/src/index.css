@@ -30,8 +30,8 @@
   /* shape & spacing */
   --radius:        0.875rem;                 /* 14px cards/inputs */
   --radius-lg:     1rem;                      /* 16px search pill */
-  --hero-size:     clamp(2.7rem, 6vw, 5rem);
-  --hero-mobile:   clamp(2.35rem, 10vw, 3.5rem);
+  --hero-size:     clamp(2.2rem, 4.5vw, 4rem);
+  --hero-mobile:   clamp(1.9rem, 8vw, 3rem);
   --content-width: 1200px;
   --gutter:        clamp(1.25rem, 4vw, 3rem);
   --section-space: clamp(3.5rem, 8vw, 6rem);
