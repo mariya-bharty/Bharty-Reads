@@ -249,43 +249,62 @@ img { max-width: 100%; }
 .nav-search {
   display: none;
   align-items: center;
-  gap: 0;
-  border: 1.5px solid #d0d0d0;
-  background: var(--background);
-  border-radius: 999px;            /* full pill */
-  padding: 0.3rem 0.3rem 0.3rem 0.85rem;
-  transition: box-shadow 0.15s ease, border-color 0.15s ease;
+  gap: 0.5rem;          /* gap between the two separate pills */
 }
 
-.nav-search:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--secondary);
-}
-
-.nav-search svg { flex: none; color: #888; margin-right: 0.5rem; }
-
+/* input box – its own pill */
 .nav-search input {
   flex: 1;
   min-width: 0;
-  height: 30px;
-  border: none;
-  background: transparent;
+  height: 38px;
+  min-height: unset;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 999px;            /* fully rounded on its own */
+  background: var(--background);
+  padding: 0 1rem 0 2.5rem;        /* left space for the icon */
   font-size: 0.875rem;
+  font-family: var(--font-body);
   color: var(--foreground);
   outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .nav-search input::placeholder { color: #aaa; }
 
-/* dark green pill button inside search, matching the screenshot */
+.nav-search input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--secondary);
+}
+
+/* search icon overlaid on the left of the input */
+.nav-search svg {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #888;
+  flex: none;
+}
+
+/* wrapper so we can position the icon over the input */
+.nav-search-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+/* Search button – its own separate pill */
 .nav-search-btn {
-  min-height: 30px;
-  height: 30px;
+  height: 38px;
+  min-height: unset;
   font-size: 0.875rem;
   font-weight: 600;
-  padding-inline: 1.1rem;
-  border-radius: 999px;
+  padding-inline: 1.4rem;
+  border-radius: 999px;            /* fully rounded on its own */
   flex-shrink: 0;
+  white-space: nowrap;
 }
 
 /* ---------- buttons ---------- */
@@ -823,46 +842,59 @@ body { padding-bottom: 0; }
   min-height: 44px;
 }
 
-/* mobile search bar – full-width pill below the brand */
+/* mobile search – same two-pill style */
 .mobile-search {
   display: flex;
   align-items: center;
-  gap: 0;
-  border: 1.5px solid #d0d0d0;
-  background: var(--background);
-  border-radius: 999px;
-  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  gap: 0.5rem;
   width: 100%;
 }
-
-.mobile-search:focus-within {
-  border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--secondary);
-}
-
-.mobile-search svg  { flex: none; color: #888; margin-right: 0.5rem; }
 
 .mobile-search input {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 38px;
   min-height: unset;
-  border: none;
-  background: transparent;
+  border: 1.5px solid #d0d0d0;
+  border-radius: 999px;
+  background: var(--background);
+  padding: 0 1rem 0 2.5rem;
   font-size: 0.875rem;
+  font-family: var(--font-body);
+  color: var(--foreground);
   outline: none;
-  padding: 0;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .mobile-search input::placeholder { color: #aaa; }
 
-.mobile-search .nav-search-btn,
-.mobile-search .btn-primary {
-  min-height: 32px;
-  height: 32px;
-  font-size: 0.8125rem;
-  padding-inline: 0.9rem;
+.mobile-search input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--secondary);
+}
+
+.mobile-search svg {
+  position: absolute;
+  left: 0.85rem;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: #888;
+}
+
+.mobile-search-wrap {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+}
+
+.mobile-search .nav-search-btn {
+  height: 38px;
+  min-height: unset;
+  font-size: 0.875rem;
+  font-weight: 600;
+  padding-inline: 1.4rem;
   border-radius: 999px;
   flex-shrink: 0;
 }

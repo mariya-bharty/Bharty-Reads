@@ -62,14 +62,17 @@ export default function Navbar() {
 
   const SearchForm = (cls) => (
     <form className={cls} onSubmit={handleSearch} role="search">
-      <SearchIcon />
-      <input
-        type="search"
-        placeholder="Search by title, author or category…"
-        aria-label="Search ebooks"
-        value={term}
-        onChange={(e) => setTerm(e.target.value)}
-      />
+      {/* wrapper gives relative positioning for the overlaid icon */}
+      <div className={cls === 'nav-search' ? 'nav-search-wrap' : 'mobile-search-wrap'}>
+        <SearchIcon />
+        <input
+          type="search"
+          placeholder="Search by title, author or category…"
+          aria-label="Search ebooks"
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+        />
+      </div>
       <button className="btn btn-primary nav-search-btn" type="submit">
         Search
       </button>
