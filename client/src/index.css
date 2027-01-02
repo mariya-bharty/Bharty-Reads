@@ -99,15 +99,16 @@ img { max-width: 100%; }
   display: flex;
   align-items: center;
   gap: 1.5rem;
-  /* let height grow naturally so the search pill is never clipped */
   padding-block: 0.4rem;
 }
 
-/* search pill stretches to fill centre of row 1 — always visible */
+/* search group centred: it grows but also has auto margins
+   so brand and chip sit at the edges */
 .navbar-top-inner .nav-search {
   flex: 1;
   max-width: 38rem;
   display: flex;
+  margin-inline: auto;
 }
 
 .navbar-top-right {
@@ -259,9 +260,9 @@ img { max-width: 100%; }
   height: 38px;
   min-height: unset;
   border: 1.5px solid #d0d0d0;
-  border-radius: 999px;            /* fully rounded on its own */
+  border-radius: 12px;             /* rounded-rectangle, matches button */
   background: var(--background);
-  padding: 0 1rem 0 2.5rem;        /* left space for the icon */
+  padding: 0 1rem 0 2.5rem;
   font-size: 0.875rem;
   font-family: var(--font-body);
   color: var(--foreground);
@@ -295,14 +296,14 @@ img { max-width: 100%; }
   align-items: center;
 }
 
-/* Search button – its own separate pill */
+/* Search button – its own separate pill, same corner radius as input */
 .nav-search-btn {
   height: 38px;
   min-height: unset;
   font-size: 0.875rem;
   font-weight: 600;
   padding-inline: 1.4rem;
-  border-radius: 999px;            /* fully rounded on its own */
+  border-radius: 12px;   /* matches the rounded-rectangle of the input */
   flex-shrink: 0;
   white-space: nowrap;
 }
@@ -856,7 +857,7 @@ body { padding-bottom: 0; }
   height: 38px;
   min-height: unset;
   border: 1.5px solid #d0d0d0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: var(--background);
   padding: 0 1rem 0 2.5rem;
   font-size: 0.875rem;
@@ -895,7 +896,7 @@ body { padding-bottom: 0; }
   font-size: 0.875rem;
   font-weight: 600;
   padding-inline: 1.4rem;
-  border-radius: 999px;
+  border-radius: 12px;   /* same as input */
   flex-shrink: 0;
 }
 
