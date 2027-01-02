@@ -1,9 +1,15 @@
 // =============================================================
-//  Navbar – two-row layout:
+//  Navbar
 //
-//  Row 1: 📚 Brand  |──── Search pill ────|  Hi, Name  Logout
-//  ──────────────── separator ──────────────────────────────
-//  Row 2: Home  My Library  Dashboard  Purchases  Upload  [Login / Sign up]
+//  MOBILE  (<640px):
+//    - Top strip: brand left, Hi,User chip right
+//    - Search bar full-width below
+//    - Navigation handled by BottomNav component
+//
+//  DESKTOP (≥640px):
+//    - Row 1: brand | search pill (flex-1) | Hi,User + Logout
+//    - Separator
+//    - Row 2: nav links
 // =============================================================
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -36,17 +42,52 @@ export default function Navbar() {
     navigate('/');
   }
 
+  const UserChip = isLoggedIn ? (
+    <span className="nav-user-chip">
+      <span className="nav-user-avatar" aria-hidden="true">
+        {user.name.charAt(0).toUpperCase()}
+      </span>
+      <span className="nav-user-name">Hi, {user.name.split(' ')[0]}</span>
+    </span>
+  ) : null;
+
   return (
     <header className="navbar">
 
-      {/* ════════ ROW 1 ════════ */}
+      {/* ════ MOBILE top strip (brand + chip) ════ */}
+      <div className="mobile-top-strip">
+        <div className="container mobile-top-inner">
+          <Brand />
+          {UserChip}
+          {!isLoggedIn && (
+            <div style={{ display: 'flex', gap: '0.4rem', marginLeft: 'auto' }}>
+              <Link className="nav-link" to="/login">Login</Link>
+              <Link className="btn btn-primary nav-btn-sm" to="/register">Sign up</Link>
+            </div>
+          )}
+        </div>
+        {/* mobile search bar – full width below brand */}
+        <div className="container" style={{ paddingBottom: '0.5rem' }}>
+          <form className="mobile-search" onSubmit={handleSearch} role="search">
+            <SearchIcon />
+            <input
+              type="search"
+              placeholder="Search by title, author or category…"
+              aria-label="Search ebooks"
+              value={term}
+              onChange={(e) => setTerm(e.target.value)}
+            />
+            <button className="btn btn-primary nav-search-btn" type="submit">
+              Search
+            </button>
+          </form>
+        </div>
+      </div>
+
+      {/* ════ DESKTOP Row 1 (brand | search | chip + logout) ════ */}
       <div className="navbar-top">
         <div className="container navbar-top-inner">
-
-          {/* left – brand */}
           <Brand />
-
-          {/* centre – search pill (stretches to fill available space) */}
           <form className="nav-search" onSubmit={handleSearch} role="search">
             <SearchIcon />
             <input
@@ -60,20 +101,11 @@ export default function Navbar() {
               Search
             </button>
           </form>
-
-          {/* right – Hi chip + Logout (or nothing when logged out) */}
           <div className="navbar-top-right">
             {isLoggedIn ? (
               <>
-                <span className="nav-user-chip">
-                  <span className="nav-user-avatar" aria-hidden="true">
-                    {user.name.charAt(0).toUpperCase()}
-                  </span>
-                  <span className="nav-user-name">Hi, {user.name.split(' ')[0]}</span>
-                </span>
-                <button className="btn nav-btn-logout" onClick={handleLogout}>
-                  Logout
-                </button>
+                {UserChip}
+                <button className="btn nav-btn-logout" onClick={handleLogout}>Logout</button>
               </>
             ) : (
               <div style={{ display: 'flex', gap: '0.4rem' }}>
@@ -85,10 +117,10 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* ════════ SEPARATOR ════════ */}
+      {/* ════ Separator ════ */}
       <div className="navbar-sep" aria-hidden="true" />
 
-      {/* ════════ ROW 2 – nav links only ════════ */}
+      {/* ════ DESKTOP Row 2 (nav links) ════ */}
       <div className="navbar-bottom">
         <div className="container navbar-bottom-inner">
           <nav className="nav-links" aria-label="Main navigation">

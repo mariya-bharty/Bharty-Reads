@@ -795,11 +795,165 @@ input:focus, select:focus, textarea:focus {
   color: var(--muted-foreground);
 }
 
-/* ---------- responsive ---------- */
+/* ============================================================
+   RESPONSIVE – mobile first
+   Mobile  : < 640px  → bottom nav, top strip + search bar
+   Tablet  : 640–1023px → desktop navbar, 3-col grid
+   Desktop : ≥ 1024px  → full layout
+   ============================================================ */
+
+/* ── Body padding for bottom nav on mobile ── */
+body { padding-bottom: 0; }
+
+/* main content gets bottom padding on mobile so content
+   isn't hidden behind the bottom nav */
+.main-content { padding-bottom: 0; }
+
+/* ── Mobile top strip (brand + Hi chip) ── */
+.mobile-top-strip {
+  background: var(--background);
+  padding-top: 0.5rem;
+}
+
+.mobile-top-inner {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 44px;
+}
+
+/* mobile search bar – full-width pill below the brand */
+.mobile-search {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  border: 1.5px solid #d0d0d0;
+  background: var(--background);
+  border-radius: 999px;
+  padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  width: 100%;
+}
+
+.mobile-search:focus-within {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--secondary);
+}
+
+.mobile-search svg  { flex: none; color: #888; margin-right: 0.5rem; }
+
+.mobile-search input {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  min-height: unset;
+  border: none;
+  background: transparent;
+  font-size: 0.875rem;
+  outline: none;
+  padding: 0;
+}
+
+.mobile-search input::placeholder { color: #aaa; }
+
+.mobile-search .nav-search-btn,
+.mobile-search .btn-primary {
+  min-height: 32px;
+  height: 32px;
+  font-size: 0.8125rem;
+  padding-inline: 0.9rem;
+  border-radius: 999px;
+  flex-shrink: 0;
+}
+
+/* ── Desktop navbar rows: hidden on mobile ── */
+.navbar-top,
+.navbar-sep,
+.navbar-bottom { display: none; }
+
+/* ── Bottom nav: mobile only ── */
+.bottom-nav {
+  display: flex;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 60;
+  background: var(--background);
+  border-top: 1px solid var(--border);
+  /* safe area for notched phones (iPhone home bar) */
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  padding: 0.55rem 0.25rem;
+  color: var(--muted-foreground);
+  font-size: 0.65rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: color 0.15s ease;
+  min-height: 52px;
+}
+
+.bottom-nav-item svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+
+.bottom-nav-item.active,
+.bottom-nav-item:hover { color: var(--primary); }
+
+.bottom-nav-item.active svg { stroke: var(--primary); }
+
+/* push content up so bottom nav doesn't overlap it */
+@media (max-width: 639px) {
+  .main-content  { padding-bottom: calc(60px + env(safe-area-inset-bottom, 0px)); }
+  .toast-stack   { bottom: calc(70px + env(safe-area-inset-bottom, 0px)); }
+
+  /* hero: single column, compact */
+  .hero-grid {
+    grid-template-columns: 1fr;
+    padding-block: 1.5rem 2rem;
+    gap: 1.5rem;
+  }
+
+  /* hide the rotating shelf on very small screens to save space */
+  .shelf { display: none; }
+
+  /* tighter section spacing on mobile */
+  .section { padding-block: 2rem; }
+
+  /* book grid: 2 columns on mobile (already default) */
+  .book-grid { column-gap: 0.75rem; row-gap: 1.5rem; }
+
+  /* detail page: single column */
+  .detail-grid { grid-template-columns: 1fr; gap: 1.5rem; }
+  .detail-jacket-wrap { max-width: 260px; }
+
+  /* admin edit: single column */
+  .upload-card { padding: 1.25rem; }
+}
+
+/* ── Tablet and up: show desktop navbar, hide mobile UI ── */
 @media (min-width: 640px) {
-  .nav-search { display: flex; }
-  .hero-search { display: none; }
-  .book-grid { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; }
+  .mobile-top-strip { display: none; }
+  .navbar-top    { display: block; }
+  .navbar-sep    { display: block; }
+  .navbar-bottom { display: block; }
+  .bottom-nav    { display: none; }
+  .nav-search    { display: flex; }
+  .hero-search   { display: none; }
+  .main-content  { padding-bottom: 0; }
+  .toast-stack   { bottom: 1rem; }
+  .book-grid     { grid-template-columns: repeat(3, 1fr); column-gap: 1.5rem; }
+  .shelf         { display: grid; }
 }
 
 @media (min-width: 768px) {

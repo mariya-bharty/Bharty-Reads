@@ -4,6 +4,7 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 
 import Navbar from './components/Navbar';
+import BottomNav from './components/BottomNav';
 import Home from './pages/Home';
 import BookDetail from './pages/BookDetail';
 import Login from './pages/Login';
@@ -36,7 +37,7 @@ export default function App() {
   return (
     <>
       <Navbar />
-      <main>
+      <main className="main-content">
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/books/:id" element={<BookDetail />} />
@@ -66,6 +67,7 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
+      <BottomNav />
     </>
   );
 }
