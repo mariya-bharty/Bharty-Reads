@@ -1030,3 +1030,198 @@ body { padding-bottom: 0; }
 .pill-paid    { background: var(--tint-cover); color: var(--cover-ink); }
 .pill-pending { background: var(--muted); color: var(--muted-foreground); }
 .pill-failed  { background: #fbeae9; color: var(--destructive); }
+
+/* ============================================================
+   Profile Sidebar
+   ============================================================ */
+
+/* backdrop */
+.sidebar-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.sidebar-backdrop.open {
+  display: block;
+  opacity: 1;
+}
+
+/* slide-in panel */
+.profile-sidebar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 80;
+  width: min(320px, 85vw);
+  background: var(--background);
+  box-shadow: -4px 0 32px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  transform: translateX(100%);
+  transition: transform 0.28s cubic-bezier(0.4, 0, 0.2, 1);
+  outline: none;
+  overflow-y: auto;
+}
+
+.profile-sidebar.open {
+  transform: translateX(0);
+}
+
+/* header inside sidebar */
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1.25rem 1rem 1rem;
+}
+
+.sidebar-avatar {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-family: var(--font-heading);
+  font-size: 1.25rem;
+  font-weight: 700;
+  flex: none;
+}
+
+.sidebar-user-info { flex: 1; min-width: 0; }
+
+.sidebar-name {
+  margin: 0;
+  font-weight: 700;
+  font-size: 0.95rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-email {
+  margin: 0.1rem 0 0;
+  font-size: 0.775rem;
+  color: var(--muted-foreground);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sidebar-close {
+  background: transparent;
+  border: none;
+  padding: 0.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  color: var(--muted-foreground);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.sidebar-close:hover { background: var(--muted); color: var(--foreground); }
+
+/* divider */
+.sidebar-divider {
+  height: 1px;
+  background: var(--border);
+  margin: 0.25rem 0;
+}
+
+/* menu items */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  padding: 0.5rem 0;
+}
+
+.sidebar-item {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  background: transparent;
+  border: none;
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--foreground);
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s ease;
+  width: 100%;
+}
+
+.sidebar-item:hover:not(:disabled) { background: var(--secondary); }
+
+.sidebar-item:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.sidebar-item-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  background: var(--muted);
+  flex: none;
+  color: var(--primary);
+}
+
+.sidebar-item-arrow {
+  margin-left: auto;
+  font-size: 1.1rem;
+  color: var(--muted-foreground);
+}
+
+.sidebar-coming {
+  margin-left: auto;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  padding: 0.15rem 0.45rem;
+  border-radius: 999px;
+}
+
+/* logout row */
+.sidebar-logout {
+  margin-top: auto;
+  color: var(--destructive);
+}
+
+.sidebar-logout:hover { background: #fbeae9; }
+
+.sidebar-logout-icon {
+  background: #fbeae9;
+  color: var(--destructive);
+}
+
+/* nav-user-chip is now a button */
+button.nav-user-chip {
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  font: inherit;
+}
+
+button.nav-user-chip:hover { background: var(--accent); }
+
+.nav-auth-btns {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
