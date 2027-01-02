@@ -97,8 +97,9 @@ img { max-width: 100%; }
 .navbar-top-inner {
   display: flex;
   align-items: center;
-  gap: 2rem;           /* more breathing room between brand | search | chip */
-  padding-block: 0.4rem; /* shorter height */
+  gap: 2rem;
+  padding-block: 0;    /* no vertical padding – height driven by content */
+  height: 40px;        /* fixed 40px row height */
 }
 
 /* search pill stretches to fill centre of row 1 — always visible */
@@ -152,15 +153,15 @@ img { max-width: 100%; }
 .brand-chip {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
   background: var(--primary);
   color: var(--primary-foreground);
   flex: none;
 }
 
-.brand-chip svg { width: 20px; height: 20px; }
+.brand-chip svg { width: 17px; height: 17px; }
 
 /* ── Hi, User chip – matches the screenshot exactly ── */
 .nav-user-chip {
@@ -176,12 +177,12 @@ img { max-width: 100%; }
 .nav-user-avatar {
   display: grid;
   place-items: center;
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
   border-radius: 50%;
-  background: var(--primary);        /* dark green circle */
+  background: var(--primary);
   color: var(--primary-foreground);
-  font-size: 0.8rem;
+  font-size: 0.75rem;
   font-weight: 700;
   flex: none;
 }
@@ -265,7 +266,7 @@ img { max-width: 100%; }
 .nav-search input {
   flex: 1;
   min-width: 0;
-  height: 36px;
+  height: 30px;
   border: none;
   background: transparent;
   font-size: 0.875rem;
@@ -277,8 +278,8 @@ img { max-width: 100%; }
 
 /* dark green pill button inside search, matching the screenshot */
 .nav-search-btn {
-  min-height: 36px;
-  height: 36px;
+  min-height: 30px;
+  height: 30px;
   font-size: 0.875rem;
   font-weight: 600;
   padding-inline: 1.1rem;
